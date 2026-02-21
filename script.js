@@ -1,61 +1,76 @@
-const myName = "chala gobena";
-const header = document.querySelector('.heading-primary');
-// console.log('myName');
-console.log(header);
 const sectionHeroEl = document.querySelector(".section-hero");
-const obs = new IntersectionObserver(function(entries) {
-    const ent = entries[0];
-    console.log(ent);
-    if (ent.isIntersecting === false) {
-        document.body.classList.add("sticky");
-    }
-    if (ent.isIntersecting === true) {
-        document.body.classList.remove("sticky");
-    }
-}, {
-
-    root: null,
-    threshold: 0,
-    rootMargin: "-80px"
-})
-obs.observe(sectionHeroEl);
-// header.addEventListener('click', function() {
-//     header.textContent = myName;
-//     header.style.backgroundColor = "red";
-//     header.style.padding = "5rem";
-// });
 const yearEl = document.querySelector(".year");
-const currentYear = new Date().getFullYear();
-console.log(currentYear)
-yearEl.textContent = currentYear;
-// make mobile navigation work
 const btnNavEl = document.querySelector(".btn-mobile-nav");
 const headerEl = document.querySelector(".header");
-btnNavEl.addEventListener('click', function() {
-    headerEl.classList.toggle("nav-open");
-})
-const allLinks = document.querySelectorAll("a:link");
-allLinks.forEach(function(link) {
-    link.addEventListener('click', function(e) {
-        e.preventDefault();
-        const href = link.getAttribute("href");
-        // scroll back to top
-        if (href == "#") window.scrollTo({
-            top: 0,
-            behavior: "smooth",
-        });
 
-        if (href != "#" && href.startsWith("#")) {
+if (window.smoothscroll && typeof window.smoothscroll.polyfill === "function") {
+    window.smoothscroll.polyfill();
+}
+
+const setMobileNavState = function(isOpen) {
+    if (!headerEl || !btnNavEl) return;
+    headerEl.classList.toggle("nav-open", isOpen);
+    btnNavEl.setAttribute("aria-expanded", String(isOpen));
+};
+
+if (sectionHeroEl) {
+    const obs = new IntersectionObserver(function(entries) {
+        const ent = entries[0];
+        document.body.classList.toggle("sticky", !ent.isIntersecting);
+    }, {
+        root: null,
+        threshold: 0,
+        rootMargin: "-80px",
+    });
+
+    obs.observe(sectionHeroEl);
+}
+
+if (yearEl) {
+    yearEl.textContent = String(new Date().getFullYear());
+}
+
+if (btnNavEl && headerEl) {
+    btnNavEl.addEventListener("click", function() {
+        const isOpen = !headerEl.classList.contains("nav-open");
+        setMobileNavState(isOpen);
+    });
+}
+
+document.addEventListener("keydown", function(event) {
+    if (event.key === "Escape") setMobileNavState(false);
+});
+
+const allLinks = document.querySelectorAll("a[href]");
+allLinks.forEach(function(link) {
+    const href = link.getAttribute("href");
+    if (!href || !href.startsWith("#")) return;
+
+    link.addEventListener("click", function(e) {
+        if (href === "#") {
+            e.preventDefault();
+            window.scrollTo({
+                top: 0,
+                behavior: "smooth",
+            });
+        }
+
+        if (href !== "#") {
             const sectionEl = document.querySelector(href);
+            if (!sectionEl) return;
+
+            e.preventDefault();
             sectionEl.scrollIntoView({ behavior: "smooth" });
         }
-        if (link.classList.contains("main-nav-link"))
-            headerEl.classList.toggle("nav-open")
+
+        if (link.classList.contains("main-nav-link")) {
+            setMobileNavState(false);
+        }
     });
 });
 
 function checkFlexGap() {
-    var flex = document.createElement("div");
+    const flex = document.createElement("div");
     flex.style.display = "flex";
     flex.style.flexDirection = "column";
     flex.style.rowGap = "1px";
@@ -64,10 +79,10 @@ function checkFlexGap() {
     flex.appendChild(document.createElement("div"));
 
     document.body.appendChild(flex);
-    var isSupported = flex.scrollHeight === 1;
+    const isSupported = flex.scrollHeight === 1;
     flex.parentNode.removeChild(flex);
-    console.log(isSupported);
 
     if (!isSupported) document.body.classList.add("no-flexbox-gap");
 }
+
 checkFlexGap();
